@@ -1,0 +1,94 @@
+import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Search } from "lucide-react";
+import { MODULES, MODULE_TAGS } from "@/data/modules";
+import { cn } from "@/lib/utils";
+
+export default function ModuleMatrix() {
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState("Todas");
+
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return MODULES.filter((module) => {
+      const matchesTag = tag === "Todas" || module.tag === tag;
+      const matchesTerm =
+        !term ||
+        module.name.toLowerCase().includes(term) ||
+        module.desc.toLowerCase().includes(term);
+      return matchesTag && matchesTerm;
+    });
+  }, [query, tag]);
+
+  return (
+    <section className="rounded-md border border-border bg-surface/40 p-4 sm:p-5">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="font-display text-[15px] font-bold tracking-wide text-foreground">
+            Módulos especializados
+          </h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            {MODULES.length} módulos · 8 áreas do direito
+          </p>
+        </div>
+        <span className="rounded-sm border border-border px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          {filtered.length} exibidos
+        </span>
+      </div>
+
+      <div className="relative mt-4">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Buscar módulo, área ou ferramenta"
+          className="h-10 w-full rounded-sm border border-border bg-[#080C14] pl-9 pr-3 text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-glow/50"
+        />
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {MODULE_TAGS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => setTag(item)}
+            className={cn(
+              "rounded-sm border px-2.5 py-1 text-[11px] transition",
+              tag === item
+                ? "border-primary/40 bg-primary/15 text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        {filtered.map((module) => (
+          <Link
+            key={module.slug}
+            to={module.to}
+            className="group flex items-start gap-2.5 rounded-sm border border-border bg-[#0A0F19] p-2.5 transition hover:border-glow/40 hover:bg-[#0C1220]"
+          >
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-sm border border-border bg-surface text-glow">
+              <module.icon className="h-4 w-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[12.5px] font-medium text-foreground">{module.name}</span>
+              <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-muted-foreground">
+                {module.desc}
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      {filtered.length === 0 && (
+        <p className="mt-6 rounded-sm border border-dashed border-border px-4 py-6 text-center text-[12px] text-muted-foreground">
+          Nenhum módulo encontrado para essa busca.
+        </p>
+      )}
+    </section>
+  );
+}
